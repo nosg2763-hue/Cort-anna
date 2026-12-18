@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cortana 1.0</title>
+<style>
+body{background:black;color:white;font-family:Segoe UI,Arial;text-align:center;margin:0;padding:20px}
+.circulo{width:180px;height:180px;margin:20px auto;border-radius:50%;background:radial-gradient(circle at 50% 40%, #00B0FF, #003399 70%);box-shadow:0 0 60px #00B0FF, 0 0 120px #0078D4;position:relative;animation:pulso 2s infinite}
+@keyframes pulso{0%{box-shadow:0 0 40px #00B0FF}50%{box-shadow:0 0 90px #00B0FF, 0 0 140px #0078D4}100%{box-shadow:0 0 40px #00B0FF}}
+.pronta{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:22px;letter-spacing:3px;font-weight:bold;color:white;text-shadow:0 0 10px white}
+h1{font-size:28px;margin:5px}
+.sub{color:#00CFFF;font-size:14px}
+#chat{background:#0D0D0D;border:1px solid #222;height:200px;overflow-y:auto;text-align:left;padding:15px;border-radius:15px;max-width:520px;margin:15px auto}
+input#pergunta{width:90%;max-width:500px;background:#111;border:1px solid #333;color:white;padding:13px;border-radius:25px;font-size:16px;outline:none}
+input#apiKey{width:90%;max-width:500px;background:#111;border:1px solid #333;color:white;padding:10px;border-radius:20px;margin-top:10px}
+.btn{border:none;padding:12px 25px;border-radius:25px;font-size:16px;font-weight:bold;cursor:pointer;margin:5px}
+.azul{background:#0078D4;color:white}
+.verde{background:#00C853;color:white}
+.chips button{background:#222;color:white;border:1px solid #333;padding:8px 15px;border-radius:20px;margin:3px;cursor:pointer}
+.rodape{color:#888;font-size:12px;margin-top:15px}
+</style>
+</head>
+<body>
+<div class="circulo"><div class="pronta">PRONTA</div></div>
+<h1>CORTANA 1.0</h1>
+<p class="sub">Ask me anything • Gemini 4.0 Hydrogen • Lançamento dia 20</p>
+<input id="apiKey" type="password" placeholder="Cole tua chave Google aqui...">
+<div id="chat"><p><b style="color:#00B0FF">Cortana:</b> Oi! Eu sou a Cortana 1.0! Pergunta qualquer coisa!</p></div>
+<input id="pergunta" type="text" placeholder="Pergunte qualquer coisa..."><br><br>
+<button class="btn azul" onclick="ouvirVoz()">🎤 Falar</button>
+<button class="btn verde" onclick="falarComCortana()">Falar com a Cortana</button><br>
+<div class="chips">
+<button onclick="rapido('me conta um papinho')">Papinho</button>
+<button onclick="rapido('quantos anos você tem?')">Idade</button>
+<button onclick="rapido('que horas são?')">Horas</button>
+<button onclick="rapido('me conta uma piada')">Piada</button>
+<button onclick="rapido('qual é a capital do Brasil?')">Capital</button>
+<button onclick="rapido('me conta uma curiosidade')">Curiosidade</button>
+</div>
+<p class="rodape">Cortana 1.0 • Atualização todo mês • Feito por nosg2763-hue</p>
+<script>
+function add(quem,texto){
+let c=document.getElementById('chat');
+let cor=quem==='Cortana'?'#00B0FF':'#00E676';
+http://c.innerHTML+='<p><b style="color:'+cor+'">'+quem+':</b> '+texto+'</p>';
+http://c.scrollTop=c.scrollHeight;
+}
+function rapido(t){document.getElementById('pergunta').value=t;falarComCortana();}
+async function falarComCortana(){
+let p=document.getElementById('pergunta').value;
+let chave=document.getElementById('apiKey').value;
+if(p==='')return;
+if(chave===''){add('Cortana','Cola tua chave lá em cima!');return;}
+add('Voce',p);
+http://document.getElementById('pergunta').value='';
+add('Cortana','Pensando com 4.0...');
+let modelos=['gemini-4-hydrogen','gemini-4-neon','gemini-4-carbon','gemini-4-argon','gemini-3.8-flash','gemini-3.5-flash-lite'];
+let ok=false;
+for(let m of modelos){
+try{
+let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+chave,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Você é a Cortana, responde em português simples e curto: '+p}]}]})});
+let d=await http://r.json();
+if(d.error)continue;
+let txt=d.candidates[0].content.parts[0].text;
+let chat=document.getElementById('chat');
+http://chat.innerHTML=chat.innerHTML.replace('<p><b style="color:#00B0FF">Cortana:</b> Pensando com 4.0...</p>','');
+let nome=m==='gemini-4-hydrogen'?'4.0 Hydrogen':m;
+add('Cortana','['+nome+'] '+txt);
+http://window.speechSynthesis.cancel();
+let f=new SpeechSynthesisUtterance(txt);f.lang='pt-BR';window.speechSynthesis.speak(f);
+ok=true;break;
+}catch(e){continue;}
+}
+if(!ok)add('Cortana','Nenhum modelo funcionou! Confere a chave!');
+}
+function ouvirVoz(){
+let rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+http://rec.lang='pt-BR';
+http://rec.onresult=function(e){document.getElementById('pergunta').value=e.results[0][0].transcript;falarComCortana();};
+http://rec.start();add('Cortana','Pode falar...');
+}
+</script>
+</body>
+</html>
